@@ -19,18 +19,29 @@
 
   // Each signal: 'hard' (proof of a scam) or 'soft' (a warning sign). Soft "context" signals
   // (urgency) never count on their own, so normal messages like "call me today" stay clear.
+  const AMT = String.raw`(?:rs\.?|₹|inr)?\s?\d[\d,]{2,}(?:\s?k)?`;
+  const MONEY_REQ = new RegExp(String.raw`((send|transfer|pay|bhej|bhejo|return|lauta|de)\s+(me\s+|us\s+|him\s+|her\s+|mujhe\s+)?` + AMT + String.raw`)|(` + AMT + String.raw`\s*(rs|rupees|₹)?\s*(bhej|bhejo|bhej do|de do|send|transfer|chahiye|needed))|((need|want|chahiye)\s+(some\s+|the\s+)?(money|paise|cash)|(need|want)\s+` + AMT + String.raw`)|(send|transfer)\s+(the\s+|some\s+)?(money|amount|paise)|paise\s+(bhej|chahiye|de)|money\s+urgently`, 'i');
+  const CREDS = /(card number|card details|full card|cvv|expiry|password|user ?id|net ?banking|m-?pin|atm pin|login details)/i;
+  const ASKV = /(send|share|reply|enter|update|verify|give|provide|confirm|batao|bhejo|submit)/i;
+
   const SIGNALS = [
     { id: 'kyc_link', w: 'hard', test: (t, c) => c.link && KYC.test(t) && !/(nearest branch|visit (your|the) branch|branch (visit|par))/i.test(t) },
     { id: 'short_link', w: 'soft', test: (t) => SHORTENERS.test(t) },
     { id: 'apk', w: 'hard', test: (t) => /\.apk\b/i.test(t) },
     { id: 'otp_ask', w: 'hard', test: (t) => !NEG.test(t) && (new RegExp(OTP_VERB.source + '.{0,30}' + OTP_WORD.source, 'i').test(t) || new RegExp(OTP_WORD.source + '.{0,30}' + OTP_VERB.source, 'i').test(t)) && !/is your otp|otp (is|for)/i.test(t) },
-    { id: 'digital_arrest', w: 'hard', test: (t) => /(digital arrest|डिजिटल अरेस्ट|\bcbi\b|narcotics|money laundering|\bed officer|crime branch|cyber (crime|police)|drugs? (found|in your)|parcel (has been )?(seized|confiscated)|stay on (the )?video call|do not disconnect)/i.test(t) },
+    { id: 'digital_arrest', w: 'hard', test: (t) => /(digital arrest|डिजिटल अरेस्ट|\bcbi\b|narcotics|money laundering|\bed officer|crime branch|cyber (crime|police)|drugs? (found|in your)|parcel (has been )?(seized|confiscated)|stay on (the )?video call|do not disconnect|illegal items|contraband|press \d.{0,30}(officer|customs|police))/i.test(t) },
     { id: 'new_number', w: 'hard', test: (t) => /(new number|naya number|my (phone|mobile) (broke|is broken|got lost)|lost my phone|phone kharab|mera naya)/i.test(t) && MONEY_ASK.test(t) },
     { id: 'advance_fee', w: 'hard', test: (t) => /((processing|registration|redelivery|re-delivery|delivery|customs|clearance|release|verification|handling|insurance)\s+(fee|charge|charges))|(pay\s+(rs\.?|₹)\s?\d+\s+(to|for)\s+(claim|release|redeliver|receive))/i.test(t) },
     { id: 'govt_refund', w: 'hard', test: (t, c) => /(income tax|tax refund|it refund|\bepf\b|pf refund|gst refund)/i.test(t) && (c.link || /bank details|account details/i.test(t)) },
-    { id: 'call_mobile', w: 'hard', test: (t) => /(call|contact|whatsapp|संपर्क|कॉल)[^0-9]{0,40}(\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}/i.test(t) && /(electric|bijli|बिजली|power|disconnect|connection|bank|account|kyc|officer|police|customer care|lottery|prize|won|claim|kbc|refund)/i.test(t) },
-    { id: 'power_cut', w: 'soft', test: (t) => /(electricity|bijli|बिजली|power|connection)[^.]{0,60}(cut|disconnect|कट|बंद)/i.test(t) },
-    { id: 'urgency', w: 'ctx', test: (t) => /(today|tonight|immediately|urgent|urgently|jaldi|within \d+ ?(hours|hrs|minutes|mins)|last (warning|chance|reminder)|will be (blocked|suspended|closed|deactivated|disconnected|blacklisted)|आज|तुरंत|अभी|बंद हो जाएगा|ब्लॉक)/i.test(t) },
+    { id: 'call_mobile', w: 'hard', test: (t) => (/(call|contact|whatsapp|संपर्क|कॉल)[^0-9]{0,40}(\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}/i.test(t) || /(\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}\D{0,12}(par |pe )?(call|contact|कॉल)/i.test(t)) && /(electric|bijli|बिजली|power|disconnect|connection|bank|account|kyc|officer|police|customer care|lottery|prize|won|claim|kbc|refund|bijli|bill)/i.test(t) },
+    { id: 'power_cut', w: 'soft', test: (t) => /(electricity|bijli|बिजली|power|connection)[^.]{0,60}(cut|disconnect|kat|katega|कट|बंद)/i.test(t) },
+    { id: 'money_ask', w: 'soft', test: (t) => MONEY_REQ.test(t) && !/(debited|credited to your|has been credited|is due|bill of)/i.test(t) },
+    { id: 'creds_ask', w: 'hard', test: (t) => CREDS.test(t) && ASKV.test(t) && !NEG.test(t) && !/(never|do not|don't) (ask|share)/i.test(t) },
+    { id: 'bank_details_ask', w: 'soft', test: (t) => /(account number|bank details|account details|ifsc)/i.test(t) && ASKV.test(t) && !/(debited|credited)/i.test(t) },
+    { id: 'upi_id_ask', w: 'soft', test: (t) => /(send|share|give|batao|bhejo)\s+(me\s+)?(your\s+)?upi\s?(id|number)/i.test(t) },
+    { id: 'wrong_credit', w: 'hard', test: (t) => (/(credited|sent|transferred|aa gaye|bhej diye).{0,40}(by mistake|galti se|wrongly|accidentally)/i.test(t) || /(by mistake|accidentally|wrongly|galti se).{0,30}(credited|sent|transferred)/i.test(t)) && /(return|refund|approve|wapas|lauta|send back)/i.test(t) },
+    { id: 'sim_threat', w: 'hard', test: (t) => /(sim|mobile number|number).{0,40}(deactivat|block|disconnect|band)/i.test(t) && /(trai|dot|press \d|officer|call|kyc)/i.test(t) },
+    { id: 'urgency', w: 'ctx', test: (t) => /(today|tonight|immediately|urgent|urgently|jaldi|right now|\bnow\b|abhi|within \d+ ?(hours|hrs|minutes|mins)|last (warning|chance|reminder)|will be (blocked|suspended|closed|deactivated|disconnected|blacklisted)|आज|तुरंत|अभी|बंद हो जाएगा|ब्लॉक)/i.test(t) },
     { id: 'prize', w: 'soft', test: (t, c) => /(\bwon\b|winner|lottery|lucky draw|\bkbc\b|prize|जीत|इनाम|लॉटरी)/i.test(t) || (/(cashback|reward|refund)/i.test(t) && (c.link || /claim|call|fee|redeem now/i.test(t)) && !/credited/i.test(t)) },
     { id: 'loan', w: 'soft', test: (t) => /(instant loan|pre-?approved|loan approved|no documents|without (documents|cibil)|लोन)/i.test(t) },
     { id: 'loan_link', w: 'hard', test: (t, c) => c.link && /(instant loan|pre-?approved|loan approved|no documents|लोन)/i.test(t) },
@@ -106,6 +117,9 @@
     if (ids.has('power_cut') && ids.has('call_mobile')) hits.find(h => h.id === 'power_cut').w = 'hard';
     if (ids.has('prize') && (ctx.link || ids.has('call_mobile') || ids.has('advance_fee'))) hits.find(h => h.id === 'prize').w = 'hard';
     if (ids.has('job_task') && /(t\.me\/|telegram|whatsapp|join)/i.test(text)) hits.find(h => h.id === 'job_task').w = 'hard';
+    if (ids.has('prize') && ids.has('money_ask')) hits.find(h => h.id === 'prize').w = 'hard';
+    if (ids.has('job_task') && ids.has('money_ask')) hits.find(h => h.id === 'job_task').w = 'hard';
+    if (ids.has('money_ask') && (ids.has('new_number') || ids.has('wrong_credit'))) hits = hits.filter(h => h.id !== 'money_ask');
     if (ids.has('prize') && ids.has('govt_refund')) hits = hits.filter(h => h.id !== 'prize');
     // dedupe overlapping reasons
     if (ids.has('loan_link')) hits = hits.filter(h => h.id !== 'loan');
@@ -117,7 +131,7 @@
     else if (soft >= 1) verdict = 'careful';
     // order: hard first, keep top 3 for the screen
     hits.sort((a, b) => (a.w === b.w ? 0 : a.w === 'hard' ? -1 : 1));
-    return { verdict, reasons: hits.slice(0, 3), all: hits, upi, kind: upi ? 'qr' : 'message', checked: SIGNALS.length + 4 };
+    return { verdict, reasons: hits.slice(0, 3), all: hits, upi, kind: upi ? 'qr' : 'message', checked: SIGNALS.length + 5 };
   }
 
   window.SatarkEngine = { check, parseUPI, senderLookalike };

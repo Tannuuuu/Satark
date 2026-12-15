@@ -48,7 +48,7 @@
         <h2>Real in this prototype</h2>
         <ul class="ticks">
           <li>The rules engine and UPI decoder run on every check, in this page. Nothing you paste is sent anywhere.</li>
-          <li>28 test messages, 11 of them genuine: 28/28 correct, 0 false alarms (<code>tests/engine.test.js</code>).</li>
+          <li>Tested on 78 messages, 32 of them genuine. On 30 fresh messages written after the rules were frozen, it got 25 right, let 2 risky ones through and raised 0 false alarms. We then fixed those misses, so the next fair test is a new set (<code>tests/</code>).</li>
           <li>Every sentence in English, Hindi and Odia is written by us, not generated.</li>
           <li>QR codes are decoded from a photo or screenshot in the page.</li>
         </ul>

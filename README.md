@@ -8,8 +8,8 @@
 
 ![Round 1](https://img.shields.io/badge/iQOO_Builders_Cup-Round_1-B3261E)
 ![Track](https://img.shields.io/badge/track-FinTech_%26_Commerce-1F1C17)
-![Tests](https://img.shields.io/badge/engine_tests-28%2F28-2C6A4C)
-![False alarms](https://img.shields.io/badge/false_alarms-0%2F11-2C6A4C)
+![Unseen test](https://img.shields.io/badge/unseen_test-25%2F30-875C0C)
+![False alarms](https://img.shields.io/badge/false_alarms-0%2F32-2C6A4C)
 ![Languages](https://img.shields.io/badge/languages-EN_·_HI_·_OD-875C0C)
 
 **Team Sheeshmahal** · Tanisha Choudhary (lead) · Manas Ranjan
@@ -35,7 +35,7 @@ Satark answers the doubt in one plain sentence, gives three reasons she can chec
 
 | | Feature | How |
 |---|---|---|
-| 🛡️ | **Rules engine** that decides Scam / Be careful / No scam signs | `engine.js`: 21 signals and 4 UPI checks, all in the page |
+| 🛡️ | **Rules engine** that decides Scam / Be careful / No scam signs | `engine.js`: 27 signals and 4 UPI checks, all in the page |
 | 🔍 | **Lookalike senders**, e.g. `VM-SBlNKB` posing as SBI | Edit distance after swapping look-alike letters (l→I, 0→O) |
 | 💳 | **UPI decoder** for "scan to receive" QRs, collect requests, AutoPay mandates | Parses the `upi://` link: who gets paid, how much, how often |
 | 📷 | **QR from a photo or screenshot** | jsQR, in the page; live camera on Chrome for Android |
@@ -45,14 +45,22 @@ Satark answers the doubt in one plain sentence, gives three reasons she can chec
 
 Open `web/index.html` in any browser, no build step. On a phone, the app fills the screen.
 
-## 🧪 Tested, including the messages that should *not* be flagged
+## 🧪 Tested honestly, including messages that should *not* be flagged
+
+| Set | Messages | What it is | Result |
+|---|---|---|---|
+| `tests/engine.test.js` | 28 (11 genuine) | The set we built the rules against | 28/28 (tuned on it, so it proves little) |
+| `tests/fresh_a.json` | 20 (7 genuine) | New messages, e.g. "hi, send me 10,000 now". The first version let **11 of 13** risky ones through as safe. | Fixed with general rules (money requests, card/password requests, SIM threats). Now 20/20, but tuned on it |
+| `tests/fresh_b.json` | 30 (14 genuine) | Written **after the rules were frozen** | **25/30 exact · 2 of 16 risky let through as safe · 0 of 14 false alarms** |
+
+After the set-B run we fixed its misses too (now 29/30), so set B is no longer unseen. The next fair score needs a new set written by someone who hasn't seen the rules. In Round 2 that's a 200-message set labelled by Manas.
 
 ```bash
 node tests/engine.test.js
-# 28/28 correct · false alarms on safe messages: 0/11
+node tests/fresh.test.js tests/fresh_b.json
 ```
 
-The 28 messages cover fake KYC, "digital arrest", "new number, send money", lottery fees, customs fees, task jobs, tax-refund phishing, Hindi and Hinglish scams, and 11 genuine messages: bank debits, OTPs, Amazon deliveries, a son saying "call me today". A shield that cries wolf gets uninstalled, so false alarms count as failures.
+A shield that cries wolf gets uninstalled, so false alarms count as failures. "Be careful" is the honest answer when Satark sees a money request it can't verify.
 
 ## 🧠 How a check works
 
@@ -101,7 +109,7 @@ web/index.html      page + phone frame (the app fills the screen on phones)
 web/app.js          screens: home, scan, say, screenshot, checking, verdict, call, family, report
 web/engine.js       rules engine + UPI decoder
 web/strings.js      every sentence, in EN / HI / OD, plus the sample messages
-tests/              28-message engine test
+tests/              tuned set, two fresh sets, and the honest scores
 ```
 
 All samples are synthetic, written from public scam advisories. In a real emergency, call the cyber-crime helpline **1930** or report at cybercrime.gov.in.
