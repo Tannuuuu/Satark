@@ -53,7 +53,7 @@ Open `web/index.html` in any browser, no build step. On a phone, the app fills t
 | `tests/fresh_a.json` | 20 (7 genuine) | New messages, e.g. "hi, send me 10,000 now". The first version let **11 of 13** risky ones through as safe. | Fixed with general rules (money requests, card/password requests, SIM threats). Now 20/20, but tuned on it |
 | `tests/fresh_b.json` | 30 (14 genuine) | Written **after the rules were frozen** | **25/30 exact · 2 of 16 risky let through as safe · 0 of 14 false alarms** |
 
-After the set-B run we fixed its misses too (now 29/30), so set B is no longer unseen. The next fair score needs a new set written by someone who hasn't seen the rules. In Round 2 that's a 200-message set labelled by Manas.
+After the set-B run we fixed its misses too (now 30/30), so set B is no longer unseen. The next fair score needs a new set written by someone who hasn't seen the rules. In Round 2 that's a 200-message set labelled by Manas.
 
 ```bash
 node tests/engine.test.js
