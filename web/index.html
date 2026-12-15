@@ -2,70 +2,75 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Satark · a trusted second opinion before you pay</title>
-<meta name="description" content="Satark checks a scary SMS, UPI QR or call in seconds and tells you, in plain words, whether it is a scam and what to do next. Prototype by Team Sheeshmahal for the iQOO Builders Cup.">
+<meta name="description" content="Satark checks a scary SMS, UPI QR or call and tells you in plain words whether it is a scam, why, and what to do next. Prototype by Team Sheeshmahal.">
 <meta name="theme-color" content="#F3EDE3">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23B3261E'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='20' fill='%23F3EDE3' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<meta property="og:title" content="Satark · a trusted second opinion before you pay">
+<meta property="og:description" content="Paste a scary SMS or UPI link. Satark tells you if it is a scam, why, and what to do next, in English, Hindi or Odia.">
+<meta property="og:image" content="share.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="bar">
-  <div class="brand"><span class="mark">S</span><b>Satark</b><span class="dim">· prototype · Team Sheeshmahal</span></div>
-  <nav><a href="https://github.com/Tannuuuu/Satark" target="_blank" rel="noopener">Code on GitHub</a></nav>
+<a class="skip" href="#app">Skip to the app</a>
+<header class="top">
+  <a class="brand" href="#app"><img src="icon.svg" alt="" width="28" height="28"><b>Satark</b><span>Prototype · Team Sheeshmahal</span></a>
+  <nav><a href="#how">How it decides</a><a href="https://github.com/Tannuuuu/Satark" target="_blank" rel="noopener">GitHub</a></nav>
 </header>
 
 <main class="stage">
-  <!-- LEFT: the story and the controls -->
-  <section class="side">
+  <section class="device" aria-label="Satark app">
+    <div class="ph"><div class="bz"><div class="sc">
+      <div class="hole" aria-hidden="true"></div>
+      <div class="stat" aria-hidden="true"><span id="clock">9:41</span><span>Airplane mode · 82%</span></div>
+      <div id="app" tabindex="-1"><div id="view"></div></div>
+    </div></div></div>
+    <div class="back" aria-hidden="true"><div class="isl"><div class="halo"></div><i class="lens l1"></i><i class="lens l2"></i><i class="lens l3"></i><i class="flash"></i></div></div>
+  </section>
+
+  <section class="story" id="how">
     <p class="kick">iQOO Builders Cup · FinTech &amp; Commerce</p>
     <h1>A trusted second opinion, in the ten seconds <em>before you pay</em>.</h1>
-    <p class="lede">Pick a real-style scam below, or paste your own SMS or UPI link. Satark answers in plain words: is it a scam, why, and what to do next.</p>
+    <p class="lede">A scary SMS, a "scan to receive money" QR, a caller who says he's from the police. First comes panic, then doubt. Satark answers the doubt: is it a scam, why, and what to do next.</p>
 
-    <div class="block">
-      <div class="lbl">Try a sample</div>
-      <div class="chips" id="chips"></div>
-    </div>
-
-    <div class="block">
-      <div class="lbl">Or paste your own</div>
-      <input id="sender" class="inp" placeholder="Sender, e.g. VM-HDFCBK (optional)" autocomplete="off">
-      <textarea id="msg" class="inp" rows="4" placeholder="Paste an SMS, a WhatsApp message, or a upi:// link"></textarea>
-      <div class="row">
-        <button class="btn primary" id="ask">Ask Satark</button>
-        <label class="name">Trusted person <input id="trusted" value="Rahul" maxlength="16"></label>
-      </div>
-    </div>
-
-    <div class="block trace" id="trace" hidden>
-      <div class="lbl">What the engine found <span class="dim">· runs in this page, nothing is sent anywhere</span></div>
+    <div class="panel" id="trace">
+      <h2>What the engine found</h2>
+      <p class="muted" id="traceEmpty">Check something in the app. Every rule that fired shows up here, in the order it was weighed.</p>
       <ol id="traceList"></ol>
     </div>
 
-    <details class="block note">
-      <summary>What is real in this prototype</summary>
-      <p><b>Real:</b> the rules engine and the UPI decoder (<code>engine.js</code>) run on every check, in your browser, offline. Every sentence in Hindi, English and Odia was written by us (<code>strings.js</code>). Listen uses your device's text-to-speech.</p>
-      <p><b>Coming in the Android app (Round 2):</b> share-to-Satark from any app, camera QR scanning with ML Kit, screenshot reading, voice input, and an on-device language model (Gemma 3 1B) that adds context to each verdict, all on the phone.</p>
-    </details>
-  </section>
-
-  <!-- RIGHT: the phone -->
-  <section class="phone-wrap" aria-label="Satark app">
-    <div class="ph">
-      <div class="bz"><div class="sc" id="screen">
-        <div class="hole"></div>
-        <div class="stat"><span id="clock">9:41</span><span>Airplane mode · 82%</span></div>
-        <div id="view"></div>
-      </div></div>
+    <div class="cols">
+      <div class="panel">
+        <h2>Real in this prototype</h2>
+        <ul class="ticks">
+          <li>The rules engine and UPI decoder run on every check, in this page. Nothing you paste is sent anywhere.</li>
+          <li>28 test messages, 11 of them genuine: 28/28 correct, 0 false alarms (<code>tests/engine.test.js</code>).</li>
+          <li>Every sentence in English, Hindi and Odia is written by us, not generated.</li>
+          <li>QR codes are decoded from a photo or screenshot in the page.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h2>Coming in the Android app</h2>
+        <ul class="ticks soon">
+          <li>Share to Satark from any app, and a Quick Settings tile.</li>
+          <li>Camera QR scanning and screenshot reading on the phone (ML Kit).</li>
+          <li>Voice that stays on the phone (whisper.cpp), and an on-device model (Gemma 3 1B) that adds context.</li>
+          <li>A real call to your trusted person, and alerts on incoming SMS.</li>
+        </ul>
+      </div>
     </div>
-    <div class="back" aria-hidden="true"><div class="isl"><div class="halo"></div><i class="lens l1"></i><i class="lens l2"></i><i class="lens l3"></i><i class="flash"></i></div></div>
+    <p class="foot">All samples are synthetic. In a real emergency, call the cyber-crime helpline <b>1930</b> or report at cybercrime.gov.in.</p>
   </section>
 </main>
 
-<footer class="foot">Prototype for Round 1 of the iQOO Builders Cup. All samples are synthetic. In a real emergency call the cyber-crime helpline 1930 or report at cybercrime.gov.in.</footer>
-
+<script src="icons.js"></script>
 <script src="strings.js"></script>
 <script src="engine.js"></script>
+<script src="vendor/jsQR.js" defer></script>
 <script src="app.js"></script>
 </body>
 </html>
