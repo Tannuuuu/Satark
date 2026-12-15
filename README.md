@@ -35,7 +35,7 @@ Satark answers the doubt in one plain sentence, gives three reasons she can chec
 
 | | Feature | How |
 |---|---|---|
-| 🛡️ | **Rules engine** that decides Scam / Be careful / No scam signs | `engine.js`: 27 signals and 4 UPI checks, all in the page |
+| 🛡️ | **Rules engine** that decides Scam / Be careful / No scam signs | `engine.js`: 23 message signals plus sender and UPI checks, all in the page |
 | 🔍 | **Lookalike senders**, e.g. `VM-SBlNKB` posing as SBI | Edit distance after swapping look-alike letters (l→I, 0→O) |
 | 💳 | **UPI decoder** for "scan to receive" QRs, collect requests, AutoPay mandates | Parses the `upi://` link: who gets paid, how much, how often |
 | 📷 | **QR from a photo or screenshot** | jsQR, in the page; live camera on Chrome for Android |
